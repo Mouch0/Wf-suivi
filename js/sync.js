@@ -160,6 +160,24 @@ export async function checkAccess() {
   }
 }
 
+/** Lien d'invitation : <site>/#t=<token>&r=<dépôt>&b=<branche>. Le fragment (#…) n'est jamais
+ *  envoyé à un serveur ; on l'enregistre puis on l'efface de la barre d'adresse. */
+export function inviteLink() {
+  const s = settings();
+  if (!s.token) return '';
+  const p = new URLSearchParams({ t: s.token, r: s.repo, b: s.branch });
+  return `${location.origin}${location.pathname}#${p}`;
+}
+export function applyInvite() {
+  if (!location.hash.includes('t=')) return false;
+  const p = new URLSearchParams(location.hash.slice(1));
+  const t = p.get('t');
+  if (!t) return false;
+  saveSettings({ token: t, repo: p.get('r') || defaults().repo, branch: p.get('b') || 'data' });
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
+}
+
 export function start() {
   S.onLocalChange(() => schedule());
   setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);

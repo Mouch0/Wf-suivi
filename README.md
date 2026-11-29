@@ -4,20 +4,21 @@ Suivi quotidien / hebdomadaire Warframe à deux : on coche ses tâches, on voit 
 
 ## Mise en ligne (une seule fois)
 
-1. Sur GitHub : **Settings → Pages → Build and deployment** → Source : *Deploy from a branch* → branche `main` (ou la branche où se trouve le code), dossier `/ (root)`.
-2. Le site est alors disponible sur `https://<ton-pseudo>.github.io/Wf-suivi/`.
+1. **Dépôt public** : Settings → General → Danger Zone → *Change visibility* → Public (GitHub Pages gratuit l'exige).
+2. **Settings → Pages → Build and deployment** → Source : *Deploy from a branch* → branche `main` (ou la branche où se trouve le code), dossier `/ (root)` → Save.
+3. Le site est disponible au bout d'une minute sur `https://<ton-pseudo>.github.io/Wf-suivi/`.
 
-> Les fichiers locaux ne se lancent pas en double-cliquant (modules JS) : pour tester en local, `python3 -m http.server` puis http://localhost:8000.
+> En local, les modules JS ne se lancent pas en double-cliquant : `python3 -m http.server` puis http://localhost:8000.
 
-## Synchronisation entre vous deux (une seule fois par appareil)
+## Synchronisation entre vous deux
 
-GitHub Pages est statique : la synchro passe par l'API GitHub. Chaque joueur écrit **son propre fichier** (`data/p1.json` / `data/p2.json`) sur une branche dédiée `data` (créée automatiquement, ça ne redéploie donc pas le site à chaque coche).
+GitHub Pages est statique : la synchro passe par l'API GitHub. Chaque joueur écrit **son propre fichier** (`data/p1.json` / `data/p2.json`) sur une branche `data` créée automatiquement (ça ne redéploie pas le site à chaque coche).
 
-1. Va sur <https://github.com/settings/personal-access-tokens/new>.
-2. *Repository access* → *Only select repositories* → ce dépôt. *Permissions → Contents* : **Read and write**.
-3. Copie le token, ouvre le site → **Réglages → Synchronisation** → colle-le → **Enregistrer & tester**.
+**Toi (propriétaire du dépôt), une seule fois :**
+1. <https://github.com/settings/personal-access-tokens/new> → *Only select repositories* → ce dépôt → Permissions → *Contents* : **Read and write**.
+2. Site → **Réglages → Synchronisation** → colle le token → **Enregistrer & tester**.
 
-Le token reste dans le navigateur de l'appareil. Sans token, le site fonctionne en local (et lit les données de l'autre, le dépôt étant public).
+**Ton ami (sans compte GitHub) :** dans Réglages → **Inviter mon ami**, copie le lien d'invitation et envoie-le-lui. Il l'ouvre, choisit son nom : c'est tout. Le token est dans la partie `#…` du lien (jamais envoyée à un serveur, effacée de la barre d'adresse dès l'ouverture) ; ne poste pas ce lien publiquement.
 
 ## Fonctionnement
 

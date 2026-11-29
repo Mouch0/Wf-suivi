@@ -239,9 +239,23 @@ function renderReglages() {
     if (r.ok) { await Sync.syncNow(); msg.textContent = Sync.status.state === 'error' ? Sync.status.msg : r.msg; msg.className = 'msg ' + (Sync.status.state === 'error' ? 'bad' : 'ok'); }
     else { msg.textContent = r.msg; msg.className = 'msg ' + (token.value.trim() ? 'bad' : ''); Sync.syncNow(); }
   };
-  $main.append(h('section', { class: 'card' }, h('h2', {}, 'Synchronisation GitHub'),
+  const invite = h('div', { class: 'form', hidden: !cfg.token });
+  const linkBox = h('input', { type: 'text', readonly: true, hidden: true, 'aria-label': 'Lien d’invitation' });
+  const imsg = h('div', { class: 'msg', hidden: true });
+  invite.append(
+    h('div', { class: 'help' }, 'Envoie ce lien à ton ami : il l’ouvre, choisit son nom, et c’est tout (pas de compte ni de token à gérer de son côté). Ne le poste pas publiquement : il contient l’accès en écriture.'),
+    h('button', { type: 'button', class: 'btn primary', onclick: async () => {
+      const link = Sync.inviteLink();
+      linkBox.value = link; linkBox.hidden = false; linkBox.select();
+      try { await navigator.clipboard.writeText(link); imsg.textContent = 'Lien copié ✓ — colle-le dans votre conversation.'; imsg.className = 'msg ok'; }
+      catch { imsg.textContent = 'Copie le lien ci-dessus.'; imsg.className = 'msg'; }
+      imsg.hidden = false;
+    } }, 'Copier le lien d’invitation'),
+    linkBox, imsg);
+
+  $main.append(h('section', { class: 'card' }, h('h2', {}, 'Synchronisation'),
     h('div', { class: 'help' },
-      'Pour que vous voyiez chacun la progression de l’autre, chaque joueur colle un token GitHub ici (une seule fois par appareil). Il reste dans ce navigateur.',
+      'Pour que vous voyiez chacun la progression de l’autre. À faire une seule fois, par la personne qui gère le dépôt GitHub ; l’autre joueur n’a rien à configurer (voir l’invitation plus bas).',
       h('ol', {},
         h('li', { html: 'Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>' }),
         h('li', {}, 'Repository access : « Only select repositories » → ce dépôt.'),
@@ -249,11 +263,13 @@ function renderReglages() {
         h('li', {}, 'Génère, copie le token et colle-le ci-dessous.'))),
     h('div', { class: 'form' },
       h('label', {}, 'Token', token),
-      h('div', { class: 'row' }, h('label', {}, 'Dépôt', repo), h('label', {}, 'Branche de données', branch)),
+      h('details', {}, h('summary', { class: 'help' }, 'Avancé'), h('div', { class: 'row', style: 'margin-top:8px' }, h('label', {}, 'Dépôt', repo), h('label', {}, 'Branche de données', branch))),
       h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'btn primary', onclick: run }, 'Enregistrer & tester'),
-        h('button', { type: 'button', class: 'btn ghost', onclick: () => { token.value = ''; run(); } }, 'Retirer le token')),
+        h('button', { type: 'button', class: 'btn primary', onclick: async () => { await run(); invite.hidden = !Sync.settings().token; } }, 'Enregistrer & tester'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: async () => { token.value = ''; await run(); invite.hidden = true; } }, 'Retirer le token')),
       msg)));
+  $main.append(h('section', { class: 'card' }, h('h2', {}, 'Inviter mon ami'), invite,
+    !cfg.token && h('div', { class: 'help' }, 'Enregistre d’abord ton token ci-dessus : le lien d’invitation apparaîtra ici.')));
   renderStatus();
 
   // Tâches
@@ -282,7 +298,7 @@ function renderReglages() {
 
   $main.append(h('section', { class: 'card' }, h('h2', {}, 'À savoir'),
     h('div', { class: 'help' },
-      'Les jours et semaines suivent les resets du jeu (minuit UTC, semaine du lundi). Tu peux remonter dans le temps avec les flèches de l’onglet Suivi si tu as oublié de cocher. Sans token, tout reste sur cet appareil.')));
+      'Les jours et semaines suivent les resets du jeu (minuit UTC, semaine du lundi). Tu peux remonter dans le temps avec les flèches de l’onglet Suivi si tu as oublié de cocher. Sans synchronisation, tout reste sur cet appareil.')));
 }
 
 // ---------- Choix du joueur ----------
@@ -321,5 +337,7 @@ setInterval(() => {
   else if ($main._tick) $main._tick();
 }, 20000);
 
+Sync.applyInvite();
+window.addEventListener('hashchange', () => { if (Sync.applyInvite()) { renderAll(); Sync.syncNow(); } });
 renderAll();
 Sync.start();
