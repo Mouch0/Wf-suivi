@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d15">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WF Suivi">
+  <title>WF Suivi</title>
+  <meta name="description" content="Suivi quotidien et hebdomadaire Warframe à deux.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7L4 23V9z' fill='%23090d15' stroke='%2347c8ee' stroke-width='2.5'/%3E%3Cpath d='M10 16l4 4 8-8' fill='none' stroke='%23f2b84b' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 2l12 7v14l-12 7L4 23V9z" fill="none" stroke="var(--p2)" stroke-width="2.2"/><path d="M10 16l4 4 8-8" fill="none" stroke="var(--p1)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><h1>WF Suivi</h1><div class="sub">Tenno à deux</div></div>
+      </div>
+      <button id="sync" class="sync" type="button" aria-label="État de la synchronisation"><i class="dot"></i><span>…</span></button>
+    </header>
+    <main id="main"></main>
+  </div>
+  <nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
+  <div id="modal"></div>
+  <noscript><p style="padding:16px">Cette appli nécessite JavaScript.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
